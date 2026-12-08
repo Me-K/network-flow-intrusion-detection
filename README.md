@@ -1,6 +1,6 @@
 # Détection d’intrusion sur des flux réseau
 
-Pipeline Python pour transformer des captures PCAP en flux, associer des étiquettes à des intervalles de temps et comparer quatre classifieurs supervisés. La prédiction restitue les colonnes de la liste de flux dans l’ordre d’origine et ajoute la classe prédite ainsi que sa probabilité.
+Projet individuel. Ce pipeline Python extrait des flux de captures PCAP, les étiquette à partir d’intervalles annotés et compare quatre classifieurs supervisés. La démonstration génère ses propres captures et produit un CSV de prédictions.
 
 ```mermaid
 flowchart LR
@@ -14,20 +14,22 @@ flowchart LR
 
 ## Lancer la démonstration
 
-Depuis la racine, avec Python 3.13 sous Windows ou `.venv/bin/python` sous Linux et macOS.
+Prérequis de la procédure ci-dessous sous Windows : Python 3.13 et PowerShell.
 
 ```powershell
+git clone https://github.com/Me-K/network-flow-intrusion-detection.git
+cd network-flow-intrusion-detection
 python -m venv .venv
 $py = '.venv/Scripts/python.exe'
 & $py -m pip install -r requirements-demo.txt
 & $py scripts/run_demo.py
 ```
 
-Le script génère deux captures de trafic UDP fictif sur disque, évalue les quatre modèles et vérifie que les prédictions correspondent à l’ordre des flux. Les entrées et les résultats sont dans `out/demo/`. Les scores de démonstration mesurent une séparation construite sur des données synthétiques.
+Le script génère deux captures UDP synthétiques, évalue les quatre modèles et vérifie l’ordre des 24 prédictions dans `out/demo/predictions.csv`. Les scores de cette démonstration reflètent la séparation construite dans les données synthétiques.
 
 ## Utiliser ses propres captures
 
-Depuis la racine, avec Python 3.13 et des captures que tu es autorisé à analyser. Les captures, intervalles et CSV du cours sont conservés localement. Un CSV d’entraînement déjà extrait permet de commencer directement à l’évaluation.
+Le dépôt contient le code et la démonstration synthétique. Les captures, annotations et CSV du projet de cours sont conservés localement. Un CSV d’entraînement déjà extrait permet de commencer directement à l’évaluation.
 
 ```powershell
 python -m venv .venv
@@ -44,9 +46,17 @@ Placer les captures d’entraînement dans `data/TRAIN/`, les captures de test d
 & $py scripts/extract_test_flows.py --pcap-dir data/TEST --output data/TEST_flows.csv
 & $py scripts/enrich_flow_list.py --flow-list data/FLOW_LIST_1.csv --test-flows data/TEST_flows.csv --output data/FLOW_LIST_1_enriched.csv
 & $py scripts/train_and_predict.py --train-flows data/TRAIN_flows.csv --flow-list data/FLOW_LIST_1_enriched.csv --model mlp --output out/predictions.csv
+& $py scripts/format_checker.py out/predictions.csv --flow-list data/FLOW_LIST_1.csv
 ```
 
-Le format d’entrée utilise les horodatages de début et de fin en millisecondes, la paire IP/port de chaque extrémité et le protocole. Le CSV d’entraînement contient aussi `label` (0 ou 1). Le pipeline accepte les variantes de noms `first_seen_ms`, `last_seen_ms` et `lab`. Le [notebook](model_evaluation.ipynb) utilise les données de `data/` et lit les sorties optionnelles `predictions_<modèle>.csv` produites dans `out/` avec `--model all`.
+| Fichier | Format |
+|---|---|
+| `TRAIN.gt` | CSV d’intervalles avec `first_timestamp_ms` et `last_timestamp_ms` en millisecondes |
+| `FLOW_LIST_1.csv` | Début et fin, IP et port de chaque extrémité, protocole |
+| `TRAIN_flows.csv` | Flux extraits avec une colonne `label` valant `0` ou `1` |
+| `predictions.csv` | Flux d’entrée dans le même ordre, avec la classe `label` et la probabilité `proba_1` |
+
+Le pipeline accepte également `first_seen_ms`, `last_seen_ms` et `lab` comme noms de colonnes d’entrée. Pour utiliser le [notebook d’évaluation](model_evaluation.ipynb), installer JupyterLab et Matplotlib dans l’environnement Python, puis ouvrir le notebook depuis la racine. Il lit `data/TRAIN_flows.csv` et les sorties optionnelles `out/predictions_<modèle>.csv` produites avec `--model all`.
 
 ## Résultats du rapport de cours
 
