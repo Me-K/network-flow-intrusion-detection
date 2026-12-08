@@ -1,6 +1,6 @@
 # Détection d’intrusion sur des flux réseau
 
-Projet individuel. Ce pipeline Python extrait des flux de captures PCAP, les étiquette à partir d’intervalles annotés et compare quatre classifieurs supervisés. La démonstration génère ses propres captures et produit un CSV de prédictions.
+Projet individuel réalisé par [Me-K](https://github.com/Me-K). Ce pipeline Python extrait des flux de captures PCAP, les étiquette à partir d’intervalles annotés et compare quatre classifieurs supervisés. La démonstration génère ses propres captures et produit un CSV de prédictions.
 
 ```mermaid
 flowchart LR
