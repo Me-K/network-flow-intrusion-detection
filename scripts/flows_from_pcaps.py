@@ -99,8 +99,7 @@ def build_labeled_flows(pcap_dir: Path, gt_path: Path, output: Path | None = Non
     if not pcap_files:
         raise FileNotFoundError(f"No pcap files found in {pcap_dir}")
 
-    gt_df = pd.read_csv(gt_path)
-    gt_df = normalize_columns(gt_df)
+    gt_df = pd.read_csv(gt_path).rename(columns=COLUMN_ALIASES)
     intervals = merge_intervals(
         zip(gt_df["first_timestamp_ms"].astype(float), gt_df["last_timestamp_ms"].astype(float))
     )
@@ -109,10 +108,14 @@ def build_labeled_flows(pcap_dir: Path, gt_path: Path, output: Path | None = Non
     for pcap in pcap_files:
         print(f"Extracting flows from {pcap} ...")
         flows = extract_flows_from_pcap(pcap)
+        if flows.empty:
+            continue
         flows = normalize_columns(flows)
         flows = label_by_intervals(flows, intervals)
         all_flows.append(flows)
 
+    if not all_flows:
+        raise ValueError(f"No usable flows in the captures in {pcap_dir}")
     labeled = pd.concat(all_flows, ignore_index=True)
     if output:
         labeled.to_csv(output, index=False)

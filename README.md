@@ -12,7 +12,20 @@ flowchart LR
     Evaluation --> Predictions
 ```
 
-## Reproduire le parcours
+## Lancer la démonstration
+
+Depuis la racine, avec Python 3.13 sous Windows ou `.venv/bin/python` sous Linux et macOS.
+
+```powershell
+python -m venv .venv
+$py = '.venv/Scripts/python.exe'
+& $py -m pip install -r requirements-demo.txt
+& $py scripts/run_demo.py
+```
+
+Le script génère deux captures de trafic UDP fictif sur disque, évalue les quatre modèles et vérifie que les prédictions correspondent à l’ordre des flux. Les entrées et les résultats sont dans `out/demo/`. Les scores de démonstration mesurent une séparation construite sur des données synthétiques.
+
+## Utiliser ses propres captures
 
 Depuis la racine, avec Python 3.13 et des captures que tu es autorisé à analyser. Les captures, intervalles et CSV du cours sont conservés localement. Un CSV d’entraînement déjà extrait permet de commencer directement à l’évaluation.
 

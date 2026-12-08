@@ -194,7 +194,7 @@ def main() -> None:
         else:
             out_path = base_output
         # Start from the original flow list to preserve columns/order, replace label with predictions, and append proba_1.
-        output_df = pd.read_csv(original_flow_path)
+        output_df = pd.read_csv(original_flow_path).drop(columns="lab", errors="ignore")
         output_df["label"] = labels
         output_df["proba_1"] = proba
         output_df.to_csv(out_path, index=False, header=True, float_format="%.6f")
